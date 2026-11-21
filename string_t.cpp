@@ -138,6 +138,12 @@ int find_char(string_t a, char x)
 
 int findCharNext(string_t a,char c, int *pos)
 {
+	if (a == NULL || a->str == NULL )
+	{
+		*pos = -1;
+		return *pos;
+	}
+
 	for (int i = *pos; i < a->len; i++)
 	{
 		if (a->str[i] == c)
@@ -391,7 +397,6 @@ int findStringPos(string_t s, string_t find_str,int pos)
 			return i;
 		}
 	}
-	//printf("arr string is: %s\n", arr);
 	free(arr);
 	return -1;
 }
@@ -534,11 +539,16 @@ void insert_str(string_t src, string_t ins_str, int pos)
 	int diff_len = ins_str->len - 1;
 	src->str = (char*)realloc(src->str, src->len + diff_len);
 	src->len = src->len + diff_len;
-	char* temp = (char*)calloc(src->len - pos + 1, sizeof(char));
+	char* temp = (char*)calloc(sizeof(char)*(src->len - pos + 1), sizeof(char));
+	printf("temp size is %d", sizeof(temp));
 	for ( i = pos, k = 0; i < src->len-1; i++, k++)
 	{
+		if (src->str[i] == '\0')
+			break;
+
 		temp[k] = src->str[i];
 	}
+	printf("\nk size is %d, temp is %s strlen of temp is %d\n", k, temp, strlen(temp));
 	temp[k] = '\0';
 	k = strlen(temp);
 	for (i = pos, l = 0; i < pos + diff_len; i++, l++)
@@ -551,6 +561,7 @@ void insert_str(string_t src, string_t ins_str, int pos)
 		src->str[m] = temp[n];
 	}
 	src->str[m] = '\0';
+	printf("temp size is %d, temp is %s", sizeof(temp), temp);
 	free(temp);
 }
 

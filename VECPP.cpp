@@ -714,6 +714,22 @@ int getlineNumberbyPos(string_t src, int offset)
 		}
 	}
 	return -1;
+} 
+
+int getlineNumberbyTraversal(string_t src, int offset)
+{
+	string_t line = NULL;
+	int line_no = 0;
+	int char_pos = 0;
+	while (char_pos < offset)
+	{
+		if (src->str[char_pos] == '\n')
+		{
+			line_no++;
+		}
+		char_pos++;
+	}
+	return line_no;
 }
 
 string_t custom_hashinclude(string_t file)
@@ -1650,7 +1666,7 @@ void StringReplacer(string_t expandedFileContent, string_t OriginalFilecontent) 
 
 	}
 
-	printf("The original file content is:\n %s\n", OriginalFilecontent->str);
+	
 
 }
 
@@ -2198,13 +2214,14 @@ void LineAndOptimizationProcessing(string_t OriginalSrcContent)
 				printf("error: #pragma missing option!");
 				exit(0);
 			}
-
+			string_destroy(option_tok);
 
 		}
 		else if (compare_cstr(new_tok, "warning") == 0)
 		{
 			string_t warn_line_str = getlineByPos(OriginalSrcContent, tokenOffset);
 			printf("warning: %s\n", warn_line_str->str);
+			string_destroy(warn_line_str);
 		}
 		else if (compare_cstr(new_tok, "error") == 0)
 		{
@@ -2260,16 +2277,16 @@ void ReplacePredefinedMacros(string_t ExpandedHeaderSrcCode,string_t OriginalSrc
 			}
 			string_destroy(line_str);
 			string_destroy(preprocessor_directive);
-			delete_str(OriginalSrcContent, tok_pos, tok_pos + Predefined_List[i]->len - 1);
+			delete_str(OriginalSrcContent, tok_pos, tok_pos + Predefined_List[i]->len - 2);
 			//setCommonChars(OriginalSrcContent, tok_pos, tok_pos + Predefined_List[i]->len - 1, ' ');
 			printf("For %d The original file content is:\n %s\n", i, OriginalSrcContent->str);
 
 			switch (i)
 			{
 			    case 0: // __LINE__
-					fetch_line_no = getlineNumberbyPos(OriginalSrcContent, tok_pos);
+					fetch_line_no = getlineNumberbyTraversal(OriginalSrcContent, tok_pos);
 #ifdef _MSC_VER
-					sprintf_s(buff, "%d", CompilerData[fetch_line_no].line_no);
+					sprintf_s(buff, "%d", fetch_line_no);
 #else
 					sprintf(buff, "%d", CompilerData[fetch_line_no].line_no);
 #endif
@@ -2512,7 +2529,7 @@ void copy_from_hashdef_entries_to_constexpr_symbols_entries()
 
 void lexer(string_t srcfilecontent)
 {
-	int pos_hash = -1;
+	int pos_hash = 0;
 	string_t mutableTempFileContent = copy(srcfilecontent);
 	int offset = 0, ln = 0;
 	int start_pos_func = 0;
