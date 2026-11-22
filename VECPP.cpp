@@ -668,9 +668,9 @@ struct Lex_Non_macro_data
 {
 
 	int line_no;
-	string_t non_macro_dat;
-}CompilerData[10192];
-int SetGetIndex_compilerdata(int index, _bool SetOrGet)
+	//string_t* non_macro_dat;
+}CompilerData[20192];
+/*int SetGetIndex_compilerdata(int index, _bool SetOrGet)
 {
 
 	static int max_index;
@@ -687,17 +687,17 @@ int SetGetIndex_compilerdata(int index, _bool SetOrGet)
 	return -1;
 
 }
-
-int insert_non_macro_data(int lineno, string_t normal_clang_str)
+*/
+/*int insert_line_data(int lineno)
 {
 	int current_index = SetGetIndex_compilerdata(-1, False);
-	CompilerData[current_index].non_macro_dat = normal_clang_str;
+	//CompilerData[current_index].non_macro_dat = normal_clang_linestr;
 	CompilerData[current_index].line_no = lineno;
 	SetGetIndex_compilerdata(current_index, True); // setter for setting the index
 	current_index++;
 
 	return current_index;
-}
+}*/
 
 int getlineNumberbyPos(string_t src, int offset)
 {
@@ -2169,7 +2169,7 @@ void FillAndEvaluateAllSingleHashIfBlocks(string_t newExpandedSrcCode)
 	printf("Hashifdef completed !");
 }
 
-void OriginalSourceFileProcessing(string_t OriginalSrcContent)
+/*void OriginalSourceFileProcessing(string_t OriginalSrcContent)
 {
 	int pos_hash = 0;
 	int offset = 0;
@@ -2179,6 +2179,22 @@ void OriginalSourceFileProcessing(string_t OriginalSrcContent)
 	while ((line = getlines(OriginalSrcContent)) != NULL)
 	{
 		insert_non_macro_data(++line_no,line);
+	}
+
+}*/
+
+void OriginalSrcfileLineProcessing(string_t OriginalSrcContent)
+{
+	int char_pos = 0;
+	int line_no = 0;
+	while (char_pos < OriginalSrcContent->len)
+	{
+		if (OriginalSrcContent->str[char_pos] == '\n')
+		{
+			++line_no;
+			CompilerData[line_no].line_no = line_no;
+		}
+		char_pos++;
 	}
 
 }
@@ -2197,7 +2213,7 @@ void LineAndOptimizationProcessing(string_t OriginalSrcContent)
 			string_t lineno_tok = tokenizeUsingOffset(OriginalSrcContent, &tokenOffset);
 			if (is_num(lineno_tok))
 			{
-				fetch_line_no = getlineNumberbyPos(OriginalSrcContent, tokenOffset);
+				fetch_line_no = getlineNumberbyTraversal(OriginalSrcContent, tokenOffset);
 				CompilerData[fetch_line_no].line_no = atoi(lineno_tok->str);
 			}
 			else
@@ -2277,16 +2293,16 @@ void ReplacePredefinedMacros(string_t ExpandedHeaderSrcCode,string_t OriginalSrc
 			}
 			string_destroy(line_str);
 			string_destroy(preprocessor_directive);
-			delete_str(OriginalSrcContent, tok_pos, tok_pos + Predefined_List[i]->len - 2);
+			
 			//setCommonChars(OriginalSrcContent, tok_pos, tok_pos + Predefined_List[i]->len - 1, ' ');
-			printf("For %d The original file content is:\n %s\n", i, OriginalSrcContent->str);
 
 			switch (i)
 			{
 			    case 0: // __LINE__
+					delete_str(OriginalSrcContent, tok_pos, tok_pos + Predefined_List[i]->len - 2);
 					fetch_line_no = getlineNumberbyTraversal(OriginalSrcContent, tok_pos);
 #ifdef _MSC_VER
-					sprintf_s(buff, "%d", fetch_line_no);
+					sprintf_s(buff, "%d", CompilerData[fetch_line_no].line_no);
 #else
 					sprintf(buff, "%d", CompilerData[fetch_line_no].line_no);
 #endif
@@ -2296,12 +2312,14 @@ void ReplacePredefinedMacros(string_t ExpandedHeaderSrcCode,string_t OriginalSrc
 					string_destroy(buff_str);
 				break;
 				case 1: // __FILE__
+					delete_str(OriginalSrcContent, tok_pos, tok_pos + Predefined_List[i]->len - 2);
 				    insert_str(OriginalSrcContent, srcFile, tok_pos);
 					printf("For %d The inserted file content is:\n %s\n", i, OriginalSrcContent->str);
 				break;
 
 				case 2: // __DATE__
-					strftime(buff, sizeof buff, "%b %d %Y", time_buf);
+					delete_str(OriginalSrcContent, tok_pos, tok_pos + Predefined_List[i]->len - 1);
+					strftime(buff, sizeof buff, "\"%b %d %Y\"", time_buf);
 					buff_str = string(buff);
 					insert_str(OriginalSrcContent, buff_str, tok_pos);
 					printf("For %d The inserted file content is:\n %s\n", i, OriginalSrcContent->str);
@@ -2309,7 +2327,8 @@ void ReplacePredefinedMacros(string_t ExpandedHeaderSrcCode,string_t OriginalSrc
 				break;
 
 				case 3: // __TIME__
-					strftime(buff, sizeof buff, "%H:%M:%S", time_buf);
+					delete_str(OriginalSrcContent, tok_pos, tok_pos + Predefined_List[i]->len - 1);
+					strftime(buff, sizeof buff, "\"%H:%M:%S\"", time_buf);
 					buff_str = string(buff);
 					insert_str(OriginalSrcContent, buff_str, tok_pos);
 					printf("For %d The inserted file content is:\n %s\n", i, OriginalSrcContent->str);
@@ -2317,6 +2336,7 @@ void ReplacePredefinedMacros(string_t ExpandedHeaderSrcCode,string_t OriginalSrc
 				break;
 
 				case 4:// __STDC__
+					delete_str(OriginalSrcContent, tok_pos, tok_pos + Predefined_List[i]->len - 1);
 					buff[0] = '1';
 					buff[1] = '\0';
 					buff_str = string(buff);
@@ -2744,7 +2764,7 @@ void parser(string_t expandedsrcfilecontent, string_t OriginalFilecontent, strin
 	// Order of calling the macro functions
 	FillAndEvaluateAllSingleHashIfBlocks(expandedsrcfilecontent); // only the nonmacro content is required as input
 	StringReplacer(expandedsrcfilecontent, OriginalFilecontent); // input the concatanated header and clang content
-	//OriginalSourceFileProcessing(OriginalFilecontent);
+	OriginalSrcfileLineProcessing(OriginalFilecontent);
 	LineAndOptimizationProcessing(OriginalFilecontent);
 	ReplacePredefinedMacros(expandedsrcfilecontent, OriginalFilecontent, srcFile);
 	RemoveAllPreprocessorDirectives(expandedsrcfilecontent);
