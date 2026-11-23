@@ -2256,6 +2256,30 @@ void LineAndOptimizationProcessing(string_t OriginalSrcContent)
 
 }
 
+void TokenPasting(string_t srcfilecontent)
+{
+	int pos_hash = 0;
+	int offset = 0, ln = 0;
+	int start_pos_func = 0;
+	int start_pos_var = 0;
+	int hash_line_no = 1;
+	int if_counter = 0;
+	int hash_if_missing_line = -1;
+	//removeMultilines(srcfilecontent);
+	while ((pos_hash = findCharNext(srcfilecontent, '#', &pos_hash)) != -1)
+	{
+		offset = pos_hash + 1;
+		//printf("the last line is: ");
+	  //  printline(mutableTempFileContent, pos_hash);
+		string_t new_tok = tokenizeUsingOffset(srcfilecontent, &offset);
+		if (compare_cstr(new_tok, "#") == 0)
+		{
+			delete_str(srcfilecontent, pos_hash, pos_hash + 2);
+		}
+
+	}
+}
+
 void ReplacePredefinedMacros(string_t ExpandedHeaderSrcCode,string_t OriginalSrcContent, string_t srcFile)
 {
 	string_t Predefined_List[5] = {string_const("__LINE__"), string_const("__FILE__"), string_const("__DATE__"), string_const("__TIME__"), string_const("__STDC__")};
@@ -2511,9 +2535,11 @@ string_t split_hashinclude_data_from_clang(string_t srcfilecontent) // #include 
 	while ((pos_hash = findCharNext(srcfilecontent, '#', &pos_hash)) != -1)
 	{
 		//string_t truc = truncate(mutableTempFileContent, pos_hash+1);
-		start = TokOffset;
+		TokOffset = pos_hash + 1;
+		start = pos_hash;
+		//printf("the last line is: %s", srcfilecontent + TokOffset);
 		string_t new_tok = tokenizeUsingOffset(srcfilecontent, &TokOffset);
-		if (compare_cstr(new_tok, "#include") == 0)
+		if (compare_cstr(new_tok, "include") == 0)
 		{
 			// string_t truc2 = truncate(trunc, pos_hash+8);
 			string_t tok = tokenizeUsingOffset(srcfilecontent, &TokOffset);
@@ -2726,7 +2752,7 @@ void lexer(string_t srcfilecontent)
 		{
 			//printf("the last line is: ");
 			//printline(mutableTempFileContent, offset);
-
+			
 			hash_line_no++;
 		}
 		/*else if (compare_cstr(new_tok, "pragma") == 0)
@@ -2760,8 +2786,8 @@ void lexer(string_t srcfilecontent)
 }
 void parser(string_t expandedsrcfilecontent, string_t OriginalFilecontent, string_t srcFile)
 {
-
 	// Order of calling the macro functions
+	//TokenPasting(expandedsrcfilecontent);
 	FillAndEvaluateAllSingleHashIfBlocks(expandedsrcfilecontent); // only the nonmacro content is required as input
 	StringReplacer(expandedsrcfilecontent, OriginalFilecontent); // input the concatanated header and clang content
 	OriginalSrcfileLineProcessing(OriginalFilecontent);

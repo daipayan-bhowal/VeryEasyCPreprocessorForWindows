@@ -138,7 +138,7 @@ int find_char(string_t a, char x)
 
 int findCharNext(string_t a,char c, int *pos)
 {
-	if (a == NULL || a->str == NULL )
+	if (a == NULL || a->str == NULL || *pos > a->len -1)
 	{
 		*pos = -1;
 		return *pos;
@@ -183,7 +183,7 @@ string_t overwrite(string_t a, string_t b)
 
 		a->str = (char*)realloc(a->str, length_b);
 		memcpy(a->str, b->str, length_b);
-		a->str[length_b] = '\0';
+		a->str[length_b - 1] = '\0';
 		a->len = length_b;
 	}
 	return a;
