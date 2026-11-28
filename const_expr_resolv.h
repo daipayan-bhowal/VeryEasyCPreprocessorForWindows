@@ -489,6 +489,7 @@ int insert(char* str, int* k, struct ListNode** head) /* inserts operators and o
     static int priority = INIT_PRIORITY;
     char* s;
     char string_c[100];
+    string_c[99] = '\0';
     struct Symbol* sym_ptr;
     char* id=(char*)NULL;
     printf("process started for :%c\n", *str);
@@ -1096,6 +1097,7 @@ int insert(char* str, int* k, struct ListNode** head) /* inserts operators and o
     {
         char type_size = 1;
         char string_type_size[3];
+		string_type_size[2] = '\0';
         int j = 0, index = -1;
         char* s = str + 6;
         char* id;
@@ -1207,6 +1209,8 @@ int insert(char* str, int* k, struct ListNode** head) /* inserts operators and o
     DEF:   
         char macro_defined_value = 1;
         char string_macro_eval_value[3];
+        string_macro_eval_value[2] = '\0';
+
         int j = 0, index = -1, useless_space=0;
         char* s = str + 7;
         while (*(s + j) == ' ' || *(s + j) == '\n' || *(s + j) == '\t' || *(s + j) == '\v') // ignore white-spacing after 'defined'

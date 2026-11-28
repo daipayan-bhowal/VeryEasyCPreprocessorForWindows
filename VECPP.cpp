@@ -9,7 +9,7 @@
 #include "tape_t.h"
 #include "string_t.h"
 #include "tuple_t.h"
-#include "bool_t.h"
+#include "VECPP.h"
 #include <direct.h>
 #include <time.h>
 #include "const_expr_resolv.h"
@@ -19,27 +19,7 @@
 #include <cunistd>
 #endif
 
-typedef bool_t _bool;
 
-/**** first design #include, #define VAR, #define FUNC() and #ifdef, #elif and #endif *****/
-enum MacroType {
-	define_t,
-	include_t,
-	line_t,
-	undef_t,
-	error_tt,
-	pragma_t,
-	defined_t,
-	if_t,
-	ifdef_t,
-	ifndef_t,
-	elif_t,
-	else_t,
-	endif_t,
-	COMPILER_DATA,
-	UNDEFINED,
-	MAX_TYPE
-};
 /*MacroType getIndexFromStr(string_t s)
 {
 	string_t tmp;
@@ -53,14 +33,7 @@ enum MacroType {
 	return UNDEFINED;
 } */
 
-struct Define_var_map
-{
-	int lineno;
-	int def_pos;
-	int end_scope_lineno;
-	string_t Def_str;
-	string_t Rep_str;
-} Defvar[2048];
+
 
 int SetGetIndex_hash_def_var(int index, bool_t SetOrGet)
 {
@@ -140,17 +113,6 @@ bool_t update_hash_defination_end_scope(string_t Def, int end_scope_lineno)   /*
 
 }
 
-struct Define_fun_map
-{
-	int Def_fun_pos;
-	int end_scope_lineno;
-	string_t Def_fun_str;
-	int args_len;
-	string_t args_def[64];
-	string_t args_caller[64];
-	int def_args_end_pos;
-	string_t body;
-} Deffunc[1024];
 
 
 int SetGetIndex_hash_def_func(int index, _bool SetOrGet)
@@ -311,12 +273,7 @@ void parseHashFuncDef(string_t strline, int Define_func_pos)
 
 
 }
-struct Include_map
-{
-	string_t filename;
-	int line_number;
-	//  string_t filecontent;
-}IncMap[1024];
+
 
 int SetGetIndex_include_content(int index, _bool SetOrGet)
 {
@@ -371,30 +328,7 @@ _bool checkHeaderAlreadyIncluded(string_t header)
 
 }
 
-struct single_if_def_map
-{
-	bool_t isFilled;
-	MacroType macro_type;
-	int scope_no;  // x coordinate of hash if/ifdef
-	int branch_no; // y coordinate of hash if/ifdef
-	int start_char_pos;
-	int end_char_pos;
-	string_t body;
-	//int if_line_no;
-    //int endif_line_no;
-	int calculated_expr; // stores the macro true false evaluated by expr or if already defined, should be updated by lexer
-	//string_t hash_elifs_var[64];
-};
 
-struct Entire_If_def_block_map
-{	 
-	struct single_if_def_map single_block[256][256];
-	int max_scope_no;
-	int max_branch_no;
-	string_t OnlyLeftOverbodyForTrueCond; // should be used after evaluation only
-	int Ifblock_start_pos; // parser will store the entire #if... #endif block inside tape
-	int Ifblock_end_pos;
-} IfBlockAnalyzer[512];
 
 int SetGetIndex_ifdef_map(int index, _bool SetOrGet)
 {
@@ -591,16 +525,6 @@ void update_expr_by_coordinates(int index,int x, int y, int calculated_expr)
 }*/
 
 
-struct Lex_Macro_data
-{
-	int line_no;
-	MacroType type;
-	string_t macro_str_data;
-	int def_var_map_index;
-	int def_func_map_index;
-	int def_include_map_index;
-	int if_map_index;
-}MacroLexAnalyzer[2048];
 
 int SetGetIndex_macrolexdata(int index, _bool SetOrGet)
 {
@@ -664,12 +588,7 @@ int insert_macro_data(int line, MacroType ty, string_t str, int macro_index)
 
 }
 
-struct Lex_Non_macro_data
-{
 
-	int line_no;
-	//string_t* non_macro_dat;
-}CompilerData[20192];
 /*int SetGetIndex_compilerdata(int index, _bool SetOrGet)
 {
 
@@ -2024,6 +1943,7 @@ void FillAndEvaluateAllSingleHashIfBlocks(string_t newExpandedSrcCode)
 	bool_t insideIfblock = False;
 	string_t EvalBlock = string_const("");
 	string_t FinalBlock = string_const("");
+	printf("exprssion() new expaneded header code:%s", newExpandedSrcCode->str);
 	while(GetSingleIfBlocksByPos(newExpandedSrcCode,&pos,&start,&end) == True)
 	{
 		printf("\nthe IfBlock start pos & end pos is:%d %d\n", start,end);
@@ -2079,8 +1999,9 @@ void FillAndEvaluateAllSingleHashIfBlocks(string_t newExpandedSrcCode)
 							}
 						}
 					}
+					printf("\nThe expression() str is %s\n", IfDefLine->str);
 					struct ListNode** expr = expression(IfDefLine->str);
-					//printf("The expression() completed !\n");
+					
 					if (expr == NULL)
 					{
 						printf("%s:%d error: %s is not a valid expression in character no. %d !", __func__, __LINE__, IfDef->str, tokenOffset);
@@ -2787,8 +2708,8 @@ void lexer(string_t srcfilecontent)
 void parser(string_t expandedsrcfilecontent, string_t OriginalFilecontent, string_t srcFile)
 {
 	// Order of calling the macro functions
-	//TokenPasting(expandedsrcfilecontent);
 	FillAndEvaluateAllSingleHashIfBlocks(expandedsrcfilecontent); // only the nonmacro content is required as input
+	//TokenPasting(expandedsrcfilecontent);
 	StringReplacer(expandedsrcfilecontent, OriginalFilecontent); // input the concatanated header and clang content
 	OriginalSrcfileLineProcessing(OriginalFilecontent);
 	LineAndOptimizationProcessing(OriginalFilecontent);

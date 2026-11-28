@@ -47,5 +47,8 @@
     <ClInclude Include="convert_t.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="VECPP.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
