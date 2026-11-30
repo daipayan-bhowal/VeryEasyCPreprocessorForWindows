@@ -93,3 +93,14 @@ struct Lex_Non_macro_data
 	int line_no;
 	//string_t* non_macro_dat;
 }CompilerData[20192];
+
+int SetGetIndex_hash_def_var(int index, bool_t SetOrGet);
+int insert_hash_defination_var(int lineno, int pos, string_t Def, string_t Rep);
+int search_hash_defination_var(string_t Def);
+void delete_hash_defination_var_by_index(int index);
+bool_t update_hash_defination_end_scope(string_t Def, int end_scope_lineno);
+int SetGetIndex_hash_def_func(int index, _bool SetOrGet);
+int insert_hash_defination_func_data(int def_func_pos, string_t DefFun, int args_len, string_t* args, int args_end_pos, string_t func_body);
+int search_hash_defination_func(string_t func_name);
+int SetGetIndex_include_content(int index, _bool SetOrGet);
+void insert_hash_include_content(string_t filename, int line_number);

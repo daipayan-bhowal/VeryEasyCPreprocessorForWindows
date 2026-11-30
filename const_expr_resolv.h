@@ -11,6 +11,7 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
+#include "VECPP.h"
 
 int size = 0;
 int search_hash_defination_var(string_t Def);
@@ -989,6 +990,10 @@ int insert(char* str, int* k, struct ListNode** head) /* inserts operators and o
             // check whether macro is present or not 
             // if present then fill the linked list with CONST value 1
             // if not present then fill the linked list with CONST value 0
+            //if(search_hash_defination_var())
+            //{
+
+            //}
             priority = OR_OP;
             if (blocklevel > 0)
             { // printf("Symbol founded is %c, priority is %d\n !",*str , priority+mapBlocklevel(blocklevel));
