@@ -445,7 +445,7 @@ string_t removeExtraSpacesInEnd(string_t s)
 	}
 	if (end_index < len)
 	{
-		char* new_str = (char*)calloc(end_index, sizeof(char));
+		char* new_str = (char*)calloc(end_index+1, sizeof(char));
 		for (i = 0; i < end_index; i++)
 		{
 			new_str[i] = s->str[i];
@@ -463,6 +463,9 @@ string_t removeExtraSpacesInEnd(string_t s)
 
 string_t removeFromBothEnds(string_t str, char a,char b, int *isRemoved)
 {
+	if (str->len == 0)
+		return str;
+
 	if (str->str[0] == a)
 	{
 		*isRemoved = 1;

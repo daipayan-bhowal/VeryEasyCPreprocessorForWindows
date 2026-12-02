@@ -1389,7 +1389,7 @@ void StringReplacer(string_t expandedFileContent, string_t OriginalFilecontent) 
 						index = search_hash_defination_func(new_tok);
 						bracket_fetch = tokenizeUsingOffset(word, &offset);
 
-
+						tok_pos = 0;
 						if (index != -1)
 						{
 							for (int q = 0; q < Deffunc[index].args_len; q++)

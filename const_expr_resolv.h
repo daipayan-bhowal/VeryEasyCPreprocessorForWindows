@@ -1213,7 +1213,7 @@ int insert(char* str, int* k, struct ListNode** head) /* inserts operators and o
     {
     DEF:   
         char macro_defined_value = 1;
-        char string_macro_eval_value[3];
+        char *string_macro_eval_value = (char* )calloc(3,sizeof(char));
         string_macro_eval_value[2] = '\0';
 
         int j = 0, index = -1, useless_space=0;
