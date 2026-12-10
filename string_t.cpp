@@ -7,6 +7,7 @@
 *
   */
 #include "string_t.h"
+#include <ctype.h>
 
 int string_file_len(char* s)
 {
@@ -400,6 +401,36 @@ int findStringPos(string_t s, string_t find_str,int pos)
 	free(arr);
 	return -1;
 }
+
+int findContinousStringPos(string_t s, string_t find_str, int pos) // checks for exact string match till end of string except alphabetic match 
+{
+	int ln = find_str->len - 1;
+	int i, j;
+	char* arr = (char*)calloc((ln + 1), sizeof(char));
+	for (i = pos; i < s->len - find_str->len; i++)
+	{
+		/*if ((i + ln) >= strlen(s->str))
+		{
+			free(arr);
+			return -1;
+		} */
+		memcpy(arr, s->str + i, (size_t)(find_str->len) - 1);
+		//arr[ln] = '\0';
+		//printf("arr is: %s , strlen(arr) is:%d , strlen(s) is %d,pos is:%d arr length is:%d, find->str->len is:%d\n", arr, strlen(arr), strlen(s->str), i, ln, find_str->len - 1);
+		if (strncmp(arr, find_str->str, find_str->len - 1) == 0)
+		{
+			if (isalnum(s->str[i + 1]) || isalnum(s->str[i - 1])) // for alphabet string match should not be part of another string, so check for alphanumeric character before and after the match
+			{
+				continue;
+			}
+			printf("%s: %d, i is:%d, arr is: %s, find_str is: %s  \n", __func__, __LINE__, i, arr, find_str->str);
+			free(arr);
+			return i;
+		}
+	}
+	free(arr);
+	return -1;
+}
 string_t removeExtraSpacesInFront(string_t s)
 {
 	int start_index = 0;
@@ -540,10 +571,9 @@ void insert_str(string_t src, string_t ins_str, int pos)
 {
 	int i, k, l, m, n;
 	int diff_len = ins_str->len - 1;
-	src->str = (char*)realloc(src->str, src->len + diff_len);
+	src->str = (char*)realloc(src->str, src->len + size_t(diff_len) + 1);
 	src->len = src->len + diff_len;
 	char* temp = (char*)calloc(sizeof(char)*(src->len - pos + 1), sizeof(char));
-	printf("temp size is %d", sizeof(temp));
 	for ( i = pos, k = 0; i < src->len-1; i++, k++)
 	{
 		if (src->str[i] == '\0')
@@ -551,7 +581,6 @@ void insert_str(string_t src, string_t ins_str, int pos)
 
 		temp[k] = src->str[i];
 	}
-	printf("\nk size is %d, temp is %s strlen of temp is %d\n", k, temp, strlen(temp));
 	temp[k] = '\0';
 	k = strlen(temp);
 	for (i = pos, l = 0; i < pos + diff_len; i++, l++)
@@ -560,11 +589,12 @@ void insert_str(string_t src, string_t ins_str, int pos)
 	}
 	for (m = pos + diff_len, n = 0; n < k; m++, n++)
 	{
+		if (temp[n] == '\0')
+			break;
 		
 		src->str[m] = temp[n];
 	}
 	src->str[m] = '\0';
-	printf("temp size is %d, temp is %s", sizeof(temp), temp);
 	free(temp);
 }
 
@@ -645,7 +675,7 @@ void delete_str(string_t s, int start, int end)
 		diff = end - start;
 	else
 		diff = s->len - end;
-	char* temp = (char*)calloc(s->len - diff, sizeof(char));
+	char* temp = (char*)calloc(s->len - diff + 1, sizeof(char));
 	if (end - start > s->len - end)
 	{
 		for (i = start, j = end + 1; j < s->len; i++, j++)
@@ -660,14 +690,18 @@ void delete_str(string_t s, int start, int end)
 			s->str[i] = s->str[j];
 			
 		}
+		//printf("first: %s\n", s->str);
 		for (; j < s->len; j++,i++)
 		{
 			s->str[i] = s->str[j];
 		}
+		//printf("second: %s\n", s->str);
 
 	}
-	memcpy(temp, s->str, s->len - (end - start) -1 );
-	temp[s->len - (end - start) -1] = '\0';
+	//printf("temp size is: %d\n", strlen(temp));
+	memcpy(temp, s->str, s->len - (end - start));
+	temp[s->len - (end - start)] = '\0';
+	//printf("temp size is: %d\n", strlen(temp));
 	free(s->str);
 	s->str = temp;
 	s->len = s->len - (end - start);
@@ -1067,7 +1101,7 @@ string_t tokenizeUsingOffset(string_t str, int* offset)
 		printf("offset is greater than  string length!");
 	}
 	//printf("token input is: %s", str->str + i);
-	while (str->str[i] == ' ' || str->str[i] == '\t' || str->str[i] == '\v' || str->str[i] == '\n')
+	while ((i < str->len - 1) && (str->str[i] == ' ' || str->str[i] == '\t' || str->str[i] == '\v' || str->str[i] == '\n'))
 	{
 		i++;
 	}

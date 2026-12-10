@@ -1531,6 +1531,7 @@ void StringReplacer(string_t expandedFileContent, string_t OriginalFilecontent) 
 		while ((tok_pos = findStringPos(OriginalFilecontent, symbol_to_be_replaced, tok_pos)) != -1)
 		{
 			line_str = getWholeLineByPos(OriginalFilecontent, tok_pos);
+			offset = 0;
 			string_t preprocessor_directive = tokenizeUsingOffset(line_str, &offset);
 			offset = 0;
 			if (strncmp(preprocessor_directive->str, "#define", 6) == 0 ||
@@ -1552,7 +1553,8 @@ void StringReplacer(string_t expandedFileContent, string_t OriginalFilecontent) 
 			{
 				offset = (tok_pos + symbol_to_be_replaced->len);
 				string_t new_tok = tokenizeFullWord(OriginalFilecontent, &offset);
-				while (compare_cstr(new_tok, ")") != 0 && offset < OriginalFilecontent->len)
+				args_counter = 0;
+				while (offset < (OriginalFilecontent->len- 1) && compare_cstr(new_tok, ")") != 0)
 				{
 					if (compare_cstr(new_tok, ",") == 0)
 						;
@@ -1568,12 +1570,13 @@ void StringReplacer(string_t expandedFileContent, string_t OriginalFilecontent) 
 				string_destroy(new_tok);
 				delete_str(OriginalFilecontent, tok_pos, offset-1);
 				length_reduced = offset - tok_pos - 1;
+				args_replace_pos = 0;
 				for (int j = 0; j < Deffunc[i].args_len; j++)
 				{
-					args_replace_pos = findStringPos(replace_str, Deffunc[i].args_def[j], args_replace_pos);
+					args_replace_pos = findContinousStringPos(replace_str, Deffunc[i].args_def[j], args_replace_pos);
 					if (args_replace_pos != -1)
 					{
-						delete_str(replace_str, args_replace_pos, args_replace_pos + Deffunc[i].args_def[j]->len - 1);
+						delete_str(replace_str, args_replace_pos, args_replace_pos + Deffunc[i].args_def[j]->len - 1); 
 						insert_str(replace_str, Deffunc[i].args_caller[j], args_replace_pos);
 					}
 				}
@@ -2244,7 +2247,7 @@ void ReplacePredefinedMacros(string_t ExpandedHeaderSrcCode,string_t OriginalSrc
 			switch (i)
 			{
 			    case 0: // __LINE__
-					delete_str(OriginalSrcContent, tok_pos, tok_pos + Predefined_List[i]->len - 2);
+					delete_str(OriginalSrcContent, tok_pos, tok_pos + Predefined_List[i]->len - 1);
 					fetch_line_no = getlineNumberbyTraversal(OriginalSrcContent, tok_pos);
 #ifdef _MSC_VER
 					sprintf_s(buff, "%d", CompilerData[fetch_line_no].line_no);

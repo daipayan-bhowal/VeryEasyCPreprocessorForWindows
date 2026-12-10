@@ -54,6 +54,7 @@ string_t getWholeLineByPos(string_t a, int start_pos);
 int locate(string_t s, string_t find_str);
 int findString(string_t s, string_t find_str);
 int findStringPos(string_t s, string_t find_str, int pos);
+int findContinousStringPos(string_t s, string_t find_str, int pos);
 string_t partOfstring(string_t s, int start, int length);
 char* c_string(string_t s);
 void manipulate(string_t s, const char* str, int start);
