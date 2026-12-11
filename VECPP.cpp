@@ -2196,10 +2196,11 @@ void TokenPasting(string_t srcfilecontent)
 		//printf("the last line is: ");
 	  //  printline(mutableTempFileContent, pos_hash);
 		string_t new_tok = tokenizeUsingOffset(srcfilecontent, &offset);
-		if (compare_cstr(new_tok, "#") == 0)
+		if (new_tok->str[0] == '#')
 		{
 			delete_str(srcfilecontent, pos_hash, pos_hash + 2);
 		}
+		pos_hash++;
 
 	}
 }
@@ -2712,7 +2713,6 @@ void parser(string_t expandedsrcfilecontent, string_t OriginalFilecontent, strin
 {
 	// Order of calling the macro functions
 	FillAndEvaluateAllSingleHashIfBlocks(expandedsrcfilecontent); // only the nonmacro content is required as input
-	//TokenPasting(expandedsrcfilecontent);
 	StringReplacer(expandedsrcfilecontent, OriginalFilecontent); // input the concatanated header and clang content
 	OriginalSrcfileLineProcessing(OriginalFilecontent);
 	LineAndOptimizationProcessing(OriginalFilecontent);
@@ -2764,6 +2764,8 @@ void start_cpp_driver(string_t src_file)
 	//printf("%s: %d entire combined header is:%s\n", __func__, __LINE__, ExpandedHeaderContent->str);
 	//string_destroy(OriginalFilecontent);
 	copy_from_hashdef_entries_to_constexpr_symbols_entries(); // copies all #define symbols to symbol entry for const expr evaluation in #if
+	TokenPasting(ExpandedHeaderContent);
+	TokenPasting(OriginalFilecontent);
 	lexer(ExpandedHeaderContent);
 	lexer(OriginalFilecontent);
 	parser(ExpandedHeaderContent, OriginalFilecontent, src_file);
