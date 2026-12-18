@@ -419,7 +419,7 @@ int findContinousStringPos(string_t s, string_t find_str, int pos) // checks for
 		//printf("arr is: %s , strlen(arr) is:%d , strlen(s) is %d,pos is:%d arr length is:%d, find->str->len is:%d\n", arr, strlen(arr), strlen(s->str), i, ln, find_str->len - 1);
 		if (strncmp(arr, find_str->str, find_str->len - 1) == 0)
 		{
-			if (isalnum(s->str[i + 1]) || isalnum(s->str[i - 1])) // for alphabet string match should not be part of another string, so check for alphanumeric character before and after the match
+			if (find_str->len == 2 && (isalnum(s->str[i + 1]) || isalnum(s->str[i - 1]))) // for alphabet string match should not be part of another string, so check for alphanumeric character before and after the match
 			{
 				continue;
 			}
@@ -1057,10 +1057,10 @@ string_t tokenizeFullWord(string_t str, int* offset)
 			str->str[i] == '.' ||
 			str->str[i] == ',' ||
 			str->str[i] == '<' ||
-			str->str[i] == '(' ||
-			str->str[i] == ')' ||
 			str->str[i] == '!' ||
 			str->str[i] == '#' ||
+			str->str[i] == '(' ||
+			str->str[i] == ')' ||
 			(str->str[i] >= 'a' && str->str[i] <= 'z') ||
 			(str->str[i] >= 'A' && str->str[i] <= 'Z') ||
 			(str->str[i] >= '0' && str->str[i] <= '9') ||
@@ -1070,6 +1070,7 @@ string_t tokenizeFullWord(string_t str, int* offset)
 			len++;
 			unknown_char = false;
 		}
+
 	}
 	if (unknown_char == true)
 	{
@@ -1123,6 +1124,31 @@ string_t tokenizeUsingOffset(string_t str, int* offset)
 		i++;
 		len++;
 		unknown_char = false;
+	}
+	else if (str->str[i] == '\"') // string condition
+	{
+		i++;
+		len++;
+		unknown_char = false;
+		while (str->str[i] != '\"' && i < str->len - 1) // everycharacter is accepted inside a string
+		{
+			i++;
+			len++;
+			unknown_char = false;
+		}
+		if (str->str[i] == '\"')
+		{
+			i++;
+			len++;
+			unknown_char = false;
+
+		}
+		else
+		{
+			printf("error: incomplete string, expected a closed \" ");
+			exit(0);
+		}
+
 	}
 	else
 	{

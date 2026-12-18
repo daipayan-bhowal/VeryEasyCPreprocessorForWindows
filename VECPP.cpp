@@ -651,6 +651,22 @@ int getlineNumberbyTraversal(string_t src, int offset)
 	return line_no;
 }
 
+int getMaxlineNumber(string_t src)
+{
+	string_t line = NULL;
+	int line_no = 0;
+	int char_pos = 0;
+	while (char_pos < src->len)
+	{
+		if (src->str[char_pos] == '\n')
+		{
+			line_no++;
+		}
+		char_pos++;
+	}
+	return line_no;
+}
+
 string_t custom_hashinclude(string_t file)
 {
 	int len = file->len;
@@ -1552,7 +1568,7 @@ void StringReplacer(string_t expandedFileContent, string_t OriginalFilecontent) 
 			if ((tok_pos - 1) > Deffunc[i].Def_fun_pos)
 			{
 				offset = (tok_pos + symbol_to_be_replaced->len);
-				string_t new_tok = tokenizeFullWord(OriginalFilecontent, &offset);
+				string_t new_tok = tokenizeUsingOffset(OriginalFilecontent, &offset);
 				args_counter = 0;
 				while (offset < (OriginalFilecontent->len- 1) && compare_cstr(new_tok, ")") != 0)
 				{
@@ -1573,11 +1589,12 @@ void StringReplacer(string_t expandedFileContent, string_t OriginalFilecontent) 
 				args_replace_pos = 0;
 				for (int j = 0; j < Deffunc[i].args_len; j++)
 				{
-					args_replace_pos = findContinousStringPos(replace_str, Deffunc[i].args_def[j], args_replace_pos);
-					if (args_replace_pos != -1)
+					
+					while ((args_replace_pos = findContinousStringPos(replace_str, Deffunc[i].args_def[j], args_replace_pos)) != -1)
 					{
 						delete_str(replace_str, args_replace_pos, args_replace_pos + Deffunc[i].args_def[j]->len - 1); 
 						insert_str(replace_str, Deffunc[i].args_caller[j], args_replace_pos);
+						args_replace_pos++;
 					}
 				}
 				insert_str(OriginalFilecontent, replace_str, tok_pos- 1);
@@ -1853,9 +1870,14 @@ string_t EvauateSingleHashIfBlock(string_t newExpandedSrc,int start_pos, int end
 			//printf("tokenized Ifline is  : %s\n", new_tok->str);
 			if (compare_cstr(new_tok, "if") == 0)
 			{
-				
-				setCommonChars(newExpandedSrc, actual_offset+loc, actual_offset + loc+ Ifline->len, ' ');
+				printf("\nactual #if line is: %s\n", Ifline->str ); 
+				printline(newExpandedSrc, actual_offset + loc);
+				setCommonChars(newExpandedSrc, actual_offset, actual_offset + Ifline->len - 1 , ' ');
 				//delete_str(newExpandedSrc, actual_offset + loc, actual_offset + loc + Ifline->len-1);
+				
+				printf("\nafter #if deletion src filre is:");
+				printline(newExpandedSrc, actual_offset + loc);
+
 				x++;
 				y++;
 				//printf("x,y: %d,%d inside #if is  : %s\n", x, y, Ifline->str);
@@ -1864,7 +1886,7 @@ string_t EvauateSingleHashIfBlock(string_t newExpandedSrc,int start_pos, int end
 			else if (compare_cstr(new_tok, "ifdef") == 0)
 			{
 				
-				setCommonChars(newExpandedSrc, actual_offset+loc, actual_offset + loc + Ifline->len, ' ');
+				setCommonChars(newExpandedSrc, actual_offset, actual_offset + Ifline->len - 1, ' ');
 				//delete_str(newExpandedSrc, actual_offset + loc, actual_offset + loc + Ifline->len-1);
 				x++;
 				y++;
@@ -1874,7 +1896,7 @@ string_t EvauateSingleHashIfBlock(string_t newExpandedSrc,int start_pos, int end
 			else if (compare_cstr(new_tok, "ifndef") == 0)
 			{
 				
-				setCommonChars(newExpandedSrc, actual_offset+loc, actual_offset + loc + Ifline->len, ' ');
+				setCommonChars(newExpandedSrc, actual_offset, actual_offset + Ifline->len - 1, ' ');
 				//delete_str(newExpandedSrc, actual_offset + loc, actual_offset + loc + Ifline->len-1);
 				x++;
 				y++;
@@ -1883,7 +1905,7 @@ string_t EvauateSingleHashIfBlock(string_t newExpandedSrc,int start_pos, int end
 			else if (compare_cstr(new_tok, "elif") == 0)
 			{
 				
-				setCommonChars(newExpandedSrc, actual_offset+loc, actual_offset + loc + Ifline->len, ' ');
+				setCommonChars(newExpandedSrc, actual_offset, actual_offset + Ifline->len - 1, ' ');
 				//delete_str(newExpandedSrc, actual_offset + loc, actual_offset + loc + Ifline->len-1);
 				y++;
 				//printf("x,y: %d,%d inside #elif is  : %s\n", x, y, Ifline->str);
@@ -1891,7 +1913,7 @@ string_t EvauateSingleHashIfBlock(string_t newExpandedSrc,int start_pos, int end
 			else if (compare_cstr(new_tok, "else") == 0)
 			{
 				
-				setCommonChars(newExpandedSrc, actual_offset+loc, actual_offset + loc + Ifline->len, ' ');
+				setCommonChars(newExpandedSrc, actual_offset, actual_offset + Ifline->len - 1, ' ');
 				//delete_str(newExpandedSrc, actual_offset + loc, actual_offset + loc + Ifline->len-1);
 				y++;
 				//printf("x,y: %d,%d inside #elif is  : %s\n", x, y, Ifline->str);
@@ -1899,7 +1921,7 @@ string_t EvauateSingleHashIfBlock(string_t newExpandedSrc,int start_pos, int end
 			else if (compare_cstr(new_tok, "endif") == 0)
 			{
 				
-				setCommonChars(newExpandedSrc, actual_offset+loc, actual_offset + loc + Ifline->len, ' ');
+				setCommonChars(newExpandedSrc, actual_offset, actual_offset + Ifline->len - 1, ' ');
 				//delete_str(newExpandedSrc, actual_offset + loc, actual_offset + loc + Ifline->len-1);
 				y++;
 				//printf("x,y: %d,%d inside #endif is  : %s\n", x, y, Ifline->str);
@@ -1927,6 +1949,7 @@ string_t EvauateSingleHashIfBlock(string_t newExpandedSrc,int start_pos, int end
 		}
 
 		actual_offset += Ifline->len;
+		//actual_offset++;
 		if (Ifline != NULL)
 			string_destroy(Ifline);
 	}
@@ -1972,10 +1995,13 @@ void FillAndEvaluateAllSingleHashIfBlocks(string_t newExpandedSrcCode)
 				fill_ifblock_map_by_coordinates(index,x,y, if_t, loc_singleblock, -1); // -1 means Not Available
 
 				string_t IfDefLine = getlineByPos(newExpandedSrcCode, tokenOffset);
+				printf("\nThe Defline expression() str is %s\n", IfDefLine->str);
 				string_t IfDef = tokenizeUsingOffset(newExpandedSrcCode, &tokenOffset);
 				//printf(": calling is_id()\n");
 				bool_t id_flag = is_id(IfDef);
-				if (id_flag == True)
+				if (id_flag == True 
+					&& !(compare_cstr(IfDef, "defined") == 0 || compare_cstr(IfDef, "!defined") == 0)
+					)
 				{
 					int search_index = search_hash_defination_var(IfDef);
 					if (search_index != -1)
@@ -2128,6 +2154,7 @@ void LineAndOptimizationProcessing(string_t OriginalSrcContent)
 	int loc = 0;
 	int tokenOffset = 0;
 	int fetch_line_no = -1;
+	int line_num = 0;
 	while ((loc = findCharNext(OriginalSrcContent, '#', &loc)) != -1)
 	{
 		tokenOffset = loc+1;
@@ -2139,6 +2166,11 @@ void LineAndOptimizationProcessing(string_t OriginalSrcContent)
 			{
 				fetch_line_no = getlineNumberbyTraversal(OriginalSrcContent, tokenOffset);
 				CompilerData[fetch_line_no].line_no = atoi(lineno_tok->str);
+				line_num = atoi(lineno_tok->str);
+				for (line_num = line_num + 1; fetch_line_no < getMaxlineNumber(OriginalSrcContent); line_num++, fetch_line_no++)
+				{
+					CompilerData[fetch_line_no].line_no = line_num;
+				}
 			}
 			else
 			{
@@ -2180,7 +2212,7 @@ void LineAndOptimizationProcessing(string_t OriginalSrcContent)
 
 }
 
-void TokenPasting(string_t srcfilecontent)
+void TokenPastingOnNonMacros(string_t srcfilecontent)
 {
 	int pos_hash = 0;
 	int offset = 0, ln = 0;
@@ -2189,6 +2221,7 @@ void TokenPasting(string_t srcfilecontent)
 	int hash_line_no = 1;
 	int if_counter = 0;
 	int hash_if_missing_line = -1;
+	
 	//removeMultilines(srcfilecontent);
 	while ((pos_hash = findCharNext(srcfilecontent, '#', &pos_hash)) != -1)
 	{
@@ -2200,7 +2233,47 @@ void TokenPasting(string_t srcfilecontent)
 		{
 			delete_str(srcfilecontent, pos_hash, pos_hash + 2);
 		}
+		string_destroy(new_tok);
 		pos_hash++;
+
+	}
+}
+
+void TokenPastingOnSingleMacros(string_t srcfilecontent, int pos_hash)
+{
+	int offset = 0, ln = 0;
+	int start_pos_func = 0;
+	int start_pos_var = 0;
+	int hash_line_no = 1;
+	int if_counter = 0;
+	int pos_hash2 = 0;
+	int hash_if_missing_line = -1;
+	string_t line_str = NULL;
+	//removeMultilines(srcfilecontent);
+	if ((pos_hash = findCharNext(srcfilecontent, '#', &pos_hash)) != -1)
+	{
+		offset = pos_hash + 1;
+		//printf("the last line is: ");
+	  //  printline(mutableTempFileContent, pos_hash);
+		line_str = getWholeLineByPos(srcfilecontent, pos_hash);
+		string_t new_tok = tokenizeUsingOffset(srcfilecontent, &offset);
+		if (compare_cstr(new_tok, "include") == 0 ||
+			compare_cstr(new_tok, "error") == 0 ||
+			compare_cstr(new_tok, "warning") == 0 ||
+		    compare_cstr(new_tok, "if") == 0 ||
+			compare_cstr(new_tok, "ifdef") == 0 ||
+			compare_cstr(new_tok, "undef") == 0 ||
+			compare_cstr(new_tok, "endif") == 0 ||
+			compare_cstr(new_tok, "define") == 0 
+			)
+		{
+			pos_hash2++;
+			if ((pos_hash2 = findCharNext(line_str, '#', &pos_hash2)) != -1)
+			{
+				if (line_str->str[pos_hash2+1] == '#')
+				delete_str(srcfilecontent, pos_hash + pos_hash2, pos_hash + pos_hash2 + 2);
+			}
+		}
 
 	}
 }
@@ -2435,6 +2508,7 @@ void RemoveAllPreprocessorDirectives(string_t newExpandedSrcCode)
 			     compare_cstr(new_tok, "elif") == 0)
 		{
 			string_t conditionalvar = getlineByPos(newExpandedSrcCode, tokenOffset);
+			printf("conditionalvar is: %s\n", conditionalvar->str);
 			setCommonChars(newExpandedSrcCode, loc, tokenOffset + conditionalvar->len - 1, ' ');
 			loc = tokenOffset;
 
@@ -2442,6 +2516,12 @@ void RemoveAllPreprocessorDirectives(string_t newExpandedSrcCode)
 		else if (compare_cstr(new_tok, "endif") == 0)
 		{
 			setCommonChars(newExpandedSrcCode, loc, tokenOffset, ' ');
+			loc = tokenOffset;
+		}
+		else if (compare_cstr(new_tok, "line") == 0)
+		{
+			string_t wholeLine = getWholeLineByPos(newExpandedSrcCode, loc);
+			setCommonChars(newExpandedSrcCode, loc, loc + wholeLine->len, ' ');
 			loc = tokenOffset;
 		}
 		else
@@ -2764,14 +2844,13 @@ void start_cpp_driver(string_t src_file)
 	//printf("%s: %d entire combined header is:%s\n", __func__, __LINE__, ExpandedHeaderContent->str);
 	//string_destroy(OriginalFilecontent);
 	copy_from_hashdef_entries_to_constexpr_symbols_entries(); // copies all #define symbols to symbol entry for const expr evaluation in #if
-	TokenPasting(ExpandedHeaderContent);
-	TokenPasting(OriginalFilecontent);
 	lexer(ExpandedHeaderContent);
 	lexer(OriginalFilecontent);
 	parser(ExpandedHeaderContent, OriginalFilecontent, src_file);
 	ExpandedHeaderContent = concat(ExpandedHeaderContent, OriginalFilecontent);
 	RemoveAllExtraEmptyLines(ExpandedHeaderContent);
 	RemoveAllExtraNewLines(ExpandedHeaderContent);
+	TokenPastingOnNonMacros(ExpandedHeaderContent);
 	outputFilename = ChangeFileFormat(src_file, ".i");
 	tape_write(outputFilename->str, ExpandedHeaderContent->str, ExpandedHeaderContent->len);
 	string_destroy(OriginalFilecontent);
