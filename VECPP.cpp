@@ -2165,8 +2165,9 @@ void LineAndOptimizationProcessing(string_t OriginalSrcContent)
 			if (is_num(lineno_tok))
 			{
 				fetch_line_no = getlineNumberbyTraversal(OriginalSrcContent, tokenOffset);
-				CompilerData[fetch_line_no].line_no = atoi(lineno_tok->str);
-				line_num = atoi(lineno_tok->str);
+				line_num = atoi((const char*)lineno_tok->str);
+				CompilerData[fetch_line_no].line_no = line_num;
+				fetch_line_no++;
 				for (line_num = line_num + 1; fetch_line_no < getMaxlineNumber(OriginalSrcContent); line_num++, fetch_line_no++)
 				{
 					CompilerData[fetch_line_no].line_no = line_num;
