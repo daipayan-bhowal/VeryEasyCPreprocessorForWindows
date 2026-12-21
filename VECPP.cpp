@@ -1584,7 +1584,7 @@ void StringReplacer(string_t expandedFileContent, string_t OriginalFilecontent) 
 					new_tok = tokenizeFullWord(OriginalFilecontent, &offset);
 				}
 				string_destroy(new_tok);
-				delete_str(OriginalFilecontent, tok_pos, offset-1);
+				delete_str(OriginalFilecontent, tok_pos, offset);
 				length_reduced = offset - tok_pos - 1;
 				args_replace_pos = 0;
 				for (int j = 0; j < Deffunc[i].args_len; j++)
