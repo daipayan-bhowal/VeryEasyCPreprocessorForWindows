@@ -10,7 +10,7 @@ Visual Studio 2022/2026
 
 ![alt text](Image/File_setting.jpg)
 
-##Stages of Preprocessing
+## Stages of Preprocessing
 
 ![alt text](Image/Stages_of_CPreprocessor.png)
 
