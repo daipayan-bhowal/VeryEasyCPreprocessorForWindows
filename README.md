@@ -12,7 +12,7 @@ Visual Studio 2022/2026
 
 ##Stages of Preprocessing
 
-![alt text](Image/Stages_of_CPreprocessor.jpg)
+![alt text](Image/Stages_of_CPreprocessor.png)
 
 
 
