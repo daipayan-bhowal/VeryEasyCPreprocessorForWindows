@@ -1279,7 +1279,6 @@ void inliner(string_t onlyHeaderFilecontent) // call this one second
 	if (checkHeaderAlreadyIncluded(header)) // Ignore the header content and delete the entire #include
 	{
 		printf("checkHeaderAlreadyIncluded()\n");
-		//(onlyHeaderFilecontent, header, include_loc, &system_or_custom_header_type); // remove #include <abc..>
 		eraseAtTheMiddle(onlyHeaderFilecontent, HeaderString, include_loc, ' ');  // remove #include <abc..>
 		include_loc = include_loc + HeaderString->len;
 	}
@@ -1289,13 +1288,6 @@ void inliner(string_t onlyHeaderFilecontent) // call this one second
 
 		getIncludeHeaderFullPath(header, path, system_or_custom_header_type);
 		tape = (char*)calloc(1, sizeof(char));
-		//printf("\nHeader file name:%s header file len : %d, HeaderString:%s \n", header->str, header->len, HeaderString->str);
-
-		/* error handling if header file not present */
-		/*if (compare_cstr(path, "") == 0 && system_or_custom_header_type == true && header->len > 0)
-		{
-			include_loc = include_loc + HeaderString->len;
-		} */
 
 		if (system_or_custom_header_type == true)
 			tape_read(path->str, &tape);
@@ -1303,26 +1295,13 @@ void inliner(string_t onlyHeaderFilecontent) // call this one second
 			tape_read(header->str, &tape); // header contains only stdio.h
 		string_t openFileContent = string_file(tape, &file_length);
 		
-		//printf("last file chars are : %c %c %c", openFileContent->str[file_length - 2], openFileContent->str[file_length-1], openFileContent->str[file_length]);
-		//printline(openFileContent, file_length - 2);
 		printf("\nFile length is:%d\n", file_length);
-		//printf("\nFile context is: %s\n", openFileContent->str);
-		//printf("\nFile context End\n");
-		//printline(openFileContent, file_length-2);
-		//eraseAtTheMiddle(onlyHeaderFilecontent, HeaderString, include_loc, ' '); // remove #include <abc..> by setting all header chars to ' '
 		RemovedCommentFilecontent = removeComments2(openFileContent);
 
-		
-		//setCommentChars(openFileContent, ' ');
-		
-		//printf("Remove File content is:%s", RemovedCommentFilecontent->str);
-		//removeAtMiddle(onlyHeaderFilecontent, HeaderString, include_loc, &system_or_custom_header_type);
+	
 		onlyHeaderFilecontent = concat(onlyHeaderFilecontent, RemovedCommentFilecontent);
-	   // printf("\n Headerfile content after concat is: %s\n", onlyHeaderFilecontent->str);
 		
-	   // removeAtMiddle(onlyHeaderFilecontent, HeaderString, include_loc, &system_or_custom_header_type); // remove #include <abc..>
 		eraseAtTheMiddle(onlyHeaderFilecontent, HeaderString, include_loc, ' '); // remove #include <abc..> by setting all header chars to ' '
-		//printf("\n Headerfile content after header string removal is: %s\n", onlyHeaderFilecontent->str);
 
 	}
 	inliner(onlyHeaderFilecontent);

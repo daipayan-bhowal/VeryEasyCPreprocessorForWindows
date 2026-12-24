@@ -9,6 +9,7 @@ Visual Studio 2022/2026
 ## Setup
 
 On solutions explorer, right-click on Project Name(VECPP) -> Properties -> Debugging -> Command Arguments 
+now set the file path url, on same path corresponding .i file will be generated.
 
 ![alt text](Image/File_setting.jpg)
 
@@ -20,6 +21,17 @@ On solutions explorer, right-click on Project Name(VECPP) -> Properties -> Debug
 
 ![alt text](Image/Stages_of_parser.jpg)
 
+## Developer Guide
+
+![alt text](Image/Slide1.jpg)
+![alt text](Image/Slide2.jpg)
+![alt text](Image/Slide3.jpg)
+![alt text](Image/Slide4.jpg)
+![alt text](Image/Slide5.jpg)
+![alt text](Image/Slide6.jpg)
+![alt text](Image/Slide7.jpg)
+![alt text](Image/Slide8.jpg)
+![alt text](Image/Slide9.jpg)
 
 
 
