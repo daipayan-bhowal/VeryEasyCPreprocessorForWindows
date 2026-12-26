@@ -1481,7 +1481,7 @@ void StringReplacer(string_t expandedFileContent, string_t OriginalFilecontent) 
 		if (symbol_to_be_replaced == NULL) // if no def var is present
 			return;
 		
-		while ((tok_pos = findStringPos(OriginalFilecontent, symbol_to_be_replaced, tok_pos)) != -1)
+		while ((tok_pos = findContinousStringPos(OriginalFilecontent, symbol_to_be_replaced, tok_pos)) != -1)
 		{
 			line_str = getWholeLineByPos(OriginalFilecontent, tok_pos);
 			string_t preprocessor_directive = tokenizeUsingOffset(line_str, &offset);
@@ -1523,7 +1523,7 @@ void StringReplacer(string_t expandedFileContent, string_t OriginalFilecontent) 
 		if (symbol_to_be_replaced == NULL) // if no def func is present
 			return;
 
-		while ((tok_pos = findStringPos(OriginalFilecontent, symbol_to_be_replaced, tok_pos)) != -1)
+		while ((tok_pos = findContinousStringPos(OriginalFilecontent, symbol_to_be_replaced, tok_pos)) != -1)
 		{
 			line_str = getWholeLineByPos(OriginalFilecontent, tok_pos);
 			offset = 0;
@@ -1560,7 +1560,7 @@ void StringReplacer(string_t expandedFileContent, string_t OriginalFilecontent) 
 					}
 
 					string_destroy(new_tok);
-					new_tok = tokenizeFullWord(OriginalFilecontent, &offset);
+					new_tok = tokenizeUsingOffset(OriginalFilecontent, &offset);
 				}
 				string_destroy(new_tok);
 				delete_str(OriginalFilecontent, tok_pos, offset);

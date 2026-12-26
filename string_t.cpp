@@ -423,6 +423,10 @@ int findContinousStringPos(string_t s, string_t find_str, int pos) // checks for
 			{
 				continue;
 			}
+			else if (s->str[i + 1] == '_' || s->str[i - 1] == '_')
+			{
+				continue;
+			}
 			printf("%s: %d, i is:%d, arr is: %s, find_str is: %s  \n", __func__, __LINE__, i, arr, find_str->str);
 			free(arr);
 			return i;
