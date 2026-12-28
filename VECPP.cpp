@@ -1515,6 +1515,8 @@ void StringReplacer(string_t expandedFileContent, string_t OriginalFilecontent) 
     offset = 0;
 	int args_counter = 0;
 	int length_reduced = 0;
+	int preprocess_directive_pos = 0;
+	int space_length = 0;
 	for (int i = 0; i <=  SetGetIndex_hash_def_func(0, False); i++)
 	{
 		string_t symbol_to_be_replaced = Deffunc[i].Def_fun_str;
@@ -1528,6 +1530,9 @@ void StringReplacer(string_t expandedFileContent, string_t OriginalFilecontent) 
 			line_str = getWholeLineByPos(OriginalFilecontent, tok_pos);
 			offset = 0;
 			string_t preprocessor_directive = tokenizeUsingOffset(line_str, &offset);
+			preprocess_directive_pos = offset;
+			string_t def_name = tokenizeUsingOffset(line_str, &offset);
+			space_length = offset - preprocess_directive_pos - (def_name->len- 1);
 			offset = 0;
 			if (strncmp(preprocessor_directive->str, "#define", 6) == 0 ||
 				strncmp(preprocessor_directive->str, "#if", 3) == 0 ||
@@ -1538,7 +1543,7 @@ void StringReplacer(string_t expandedFileContent, string_t OriginalFilecontent) 
 				strncmp(preprocessor_directive->str, "#else", 5) == 0 ||
 				strncmp(preprocessor_directive->str, "#if", 3) == 0)
 			{
-				tok_pos+= line_str->len;
+				tok_pos+= line_str->len - preprocessor_directive->len - space_length;
 				offset = 0;
 				continue;
 			}
